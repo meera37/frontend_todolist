@@ -1,0 +1,1 @@
+export const serverUrl = "https://backend-todolist-urv2.onrender.com"
