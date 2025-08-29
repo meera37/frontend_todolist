@@ -31,3 +31,26 @@ export const updateTodoApi = async (id, reqBody, reqHeader) => {
 export const deleteTodoApi = async (id, reqHeader) => {
   return await commonApi('DELETE', `${serverUrl}/todos/${id}`, {}, reqHeader);
 };
+
+// Assign a task to another user
+export const assignTodoApi = async (id, reqBody, reqHeader) => {
+  return await commonApi("PUT", `${serverUrl}/todos/${id}/assign`, reqBody, reqHeader);
+};
+
+// Get tasks assigned by me
+export const getAssignedByMeApi = async (reqHeader) => {
+  return await commonApi("GET", `${serverUrl}/todos/assigned/by-me`, {}, reqHeader);
+};
+
+// Get tasks assigned to me
+export const getAssignedToMeApi = async (reqHeader) => {
+  return await commonApi("GET", `${serverUrl}/todos/assigned/to-me`, {}, reqHeader);
+};
+
+export const getDashboardApi = async (reqHeader) => {
+  return await commonApi("GET", `${serverUrl}/todos/dashboard`, {}, reqHeader);
+};
+
+export const getUsersApi = async (reqHeader) => {
+  return await commonApi("GET", `${serverUrl}/users`, {}, reqHeader);
+};

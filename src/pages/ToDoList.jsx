@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Form, Button, Card, Badge } from 'react-bootstrap';
 import { toast, ToastContainer } from 'react-toastify';
 import { getTodosApi, createTodoApi, updateTodoApi, deleteTodoApi } from '../services/allApi';
+import { useNavigate } from 'react-router-dom';
 
 function ToDoList() {
   const [todos, setTodos] = useState([]);
@@ -9,8 +10,10 @@ function ToDoList() {
   const [editTodoId, setEditTodoId] = useState(null);
   const [editTodoData, setEditTodoData] = useState({ title: '', description: '', status: '' });
 
-  const token = sessionStorage.getItem('token'); 
+  const token = sessionStorage.getItem('token');
   const reqHeader = { Authorization: `Bearer ${token}` };
+
+  const navigate = useNavigate()
 
   const fetchTodos = async () => {
     const result = await getTodosApi(reqHeader);
@@ -59,8 +62,8 @@ function ToDoList() {
   const handleDelete = async (id) => {
     const result = await deleteTodoApi(id, reqHeader);
     if (result.status === 200) {
-         setTodos(todos.filter(t => t._id !== id));
-  toast.success('Todo deleted!');
+      setTodos(todos.filter(t => t._id !== id));
+      toast.success('Todo deleted!');
       fetchTodos();
     } else {
       toast.error('Failed to delete todo.');
@@ -69,7 +72,25 @@ function ToDoList() {
 
   return (
     <Container className="my-5">
-      <h2 className="mb-4 text-center" style={{ color: '#9b59b6' }}>My Todos</h2>
+      {/* <h2 className="mb-4 text-center" style={{ color: '#9b59b6' }}>My Todos</h2> */}
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2 style={{ color: "#9b59b6" }}>My Todos</h2>
+        <Button
+  style={{ backgroundColor: "#9b59b6", borderColor: "#9b59b6", color: "#fff" }}
+  onClick={() => navigate("/assign-task")}
+>
+  Assign New Task
+</Button>
+
+        <Button style={{
+          backgroundColor: "#9b59b6",
+          borderColor: "#9b59b6",
+          color: "#fff",
+        }}
+         onClick={() => navigate("/dashboard")}>
+          Go to Dashboard
+        </Button>
+      </div>
 
       <Card className="mb-4 p-3 shadow">
         <Form>
@@ -149,8 +170,8 @@ function ToDoList() {
                     {todo.status}
                   </Badge>
                   <div className="d-flex justify-content-between mt-2">
-                    <Button size="sm" className="lavender-btn" onClick={() => { 
-                      setEditTodoId(todo._id); 
+                    <Button size="sm" className="lavender-btn" onClick={() => {
+                      setEditTodoId(todo._id);
                       setEditTodoData({ title: todo.title, description: todo.description, status: todo.status });
                     }}>Edit</Button>
                     <Button size="sm" variant="danger" onClick={() => handleDelete(todo._id)}>Delete</Button>
