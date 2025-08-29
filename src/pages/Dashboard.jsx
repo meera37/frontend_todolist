@@ -42,16 +42,18 @@ function Dashboard() {
               {task.status}
             </span>
           </div>
-          {task.assignedTo && (
+{type === "assigned by you" && task.assignedTo && (
   <div className="mt-1">
     <strong>Assigned To:</strong> {task.assignedTo?.username || "N/A"}
   </div>
 )}
-{task.assignedBy && (
+
+{type === "assigned to you" && task.assignedBy && (
   <div className="mt-1">
     <strong>Assigned By:</strong> {task.assignedBy?.username || "N/A"}
   </div>
 )}
+
 
         </Card>
       ))}

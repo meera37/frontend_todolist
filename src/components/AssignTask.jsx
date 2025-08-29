@@ -9,7 +9,11 @@ function AssignTask() {
   const [users, setUsers] = useState([]);
 
   const token = sessionStorage.getItem("token");
+  const user = JSON.parse(sessionStorage.getItem("user"));
+
   const reqHeader = { Authorization: `Bearer ${token}` };
+  const loggedInUserId = user?._id;
+  
   const navigate = useNavigate();
 
   
@@ -79,17 +83,20 @@ const fetchUsers = async () => {
           </Form.Group>
 
           <Form.Group className="mb-3">
-            
-<Form.Select
+
+
+    <Form.Select
   value={task.assignedTo}
   onChange={(e) => setTask({ ...task, assignedTo: e.target.value })}
 >
   <option value="">Select a user</option>
-  {users.map((u) => (
-    <option key={u._id} value={u._id}>
-      {u.username} ({u.email})
-    </option>
-  ))}
+  {users
+    .filter((u) => u._id !== loggedInUserId) 
+    .map((u) => (
+      <option key={u._id} value={u._id}>
+        {u.username} ({u.email})
+      </option>
+    ))}
 </Form.Select>
 
 

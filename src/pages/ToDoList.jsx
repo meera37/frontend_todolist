@@ -12,17 +12,24 @@ function ToDoList() {
 
   const token = sessionStorage.getItem('token');
   const reqHeader = { Authorization: `Bearer ${token}` };
+  const user = JSON.parse(sessionStorage.getItem("user"));
+
 
   const navigate = useNavigate()
 
   const fetchTodos = async () => {
-    const result = await getTodosApi(reqHeader);
-    if (result.status === 200) {
-      setTodos(result.data);
-    } else {
-      toast.error('Failed to fetch todos.');
-    }
-  };
+  const result = await getTodosApi(reqHeader);
+  if (result.status === 200) {
+    const user = JSON.parse(sessionStorage.getItem("user"));
+    const filtered = result.data.filter(todo => 
+      todo.assignedTo?._id === user._id
+    );
+    setTodos(filtered);
+  } else {
+    toast.error("Failed to fetch todos.");
+  }
+};
+
 
   useEffect(() => {
     fetchTodos();
@@ -33,7 +40,10 @@ function ToDoList() {
       toast.warning('Please fill all fields.');
       return;
     }
-    const result = await createTodoApi(newTodo, reqHeader);
+    const result = await createTodoApi(
+  { ...newTodo, assignedTo: user._id },
+   reqHeader
+ );
     if (result.status === 201) {
       toast.success('Todo added!');
       setNewTodo({ title: '', description: '', status: 'pending' });
@@ -169,13 +179,15 @@ function ToDoList() {
                   <Badge bg={todo.status === 'completed' ? 'success' : 'warning'} className='mb-2'>
                     {todo.status}
                   </Badge>
-                  <div className="d-flex justify-content-between mt-2">
-                    <Button size="sm" className="lavender-btn" onClick={() => {
-                      setEditTodoId(todo._id);
-                      setEditTodoData({ title: todo.title, description: todo.description, status: todo.status });
-                    }}>Edit</Button>
-                    <Button size="sm" variant="danger" onClick={() => handleDelete(todo._id)}>Delete</Button>
-                  </div>
+                  {todo.assignedTo?._id === user._id && (
+  <div className="d-flex justify-content-between mt-2">
+    <Button size="sm" className="lavender-btn" onClick={() => {
+      setEditTodoId(todo._id);
+      setEditTodoData({ title: todo.title, description: todo.description, status: todo.status });
+    }}>Edit</Button>
+    <Button size="sm" variant="danger" onClick={() => handleDelete(todo._id)}>Delete</Button>
+  </div>
+)}
                 </>
               )}
             </Card>
